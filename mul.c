@@ -22,6 +22,38 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int sum[8];
+
+    // 每一轮处理 8 个 k。
+    for (int kk = 0; kk < M; kk += 8) {
+        // 遍历 C 的所有行。
+        for (int i = 0; i < N; i++) {
+            // 每次同时计算 8 列。
+            for (int jj = 0; jj < N; jj += 8) {
+                // 第一步：准备部分和。
+                for (int d = 0; d < 8 && jj + d < N; d++) {
+                    if (kk == 0)
+                        sum[d] = 0;
+                    else
+                        sum[d] = C[i][jj + d];
+                }
+
+                // 第二步：累加本轮乘积。
+                for (int k = kk; k < kk + 8 && k < M; k++) {
+                    int a = A[i][k];
+
+                    for (int d = 0; d < 8 && jj + d < N; d++) {
+                        sum[d] += a * B[k][jj + d];
+                    }
+                }
+
+                // 第三步：保存部分和。
+                for (int d = 0; d < 8 && jj + d < N; d++) {
+                    C[i][jj + d] = sum[d];
+                }
+            }
+        }
+    }
 }
 
 /*
